@@ -51,11 +51,15 @@ function Roles() {
   const { say, refresh, session } = useApp();
   const data = useResource(() => api.roles(), []);
   const [busy, setBusy] = useState<string | null>(null);
+  // Switches move at once; if the server refuses, they move back and say why.
+  const [pending, setPending] = useState<Record<string, boolean>>({});
   if (!data.data) return <p className="muted">{data.error ?? 'Loading…'}</p>;
   const { roles, users } = data.data;
 
   async function toggle(roleId: string, p: Permission, granted: boolean) {
-    setBusy(`${roleId}|${p}`);
+    const id = `${roleId}|${p}`;
+    setBusy(id);
+    setPending((x) => ({ ...x, [id]: granted }));
     try {
       await api.setPermission(roleId, p, granted);
       data.reload();
@@ -63,6 +67,7 @@ function Roles() {
     } catch (err) {
       say((err as Error).message);
     } finally {
+      setPending(({ [id]: _drop, ...rest }) => rest);
       setBusy(null);
     }
   }
@@ -88,7 +93,7 @@ function Roles() {
           </summary>
           <ul className="perm-list">
             {rows.map(({ p, label, group }) => {
-              const on = r.permissions.includes(p);
+              const on = pending[`${r.id}|${p}`] ?? r.permissions.includes(p);
               const id = `${r.id}-${p}`.replace(/[^\w-]/g, '-');
               return (
                 <li key={p}>
