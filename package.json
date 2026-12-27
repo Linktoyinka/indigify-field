@@ -12,7 +12,7 @@
     "dev:web": "vite",
     "build": "vite build",
     "start": "tsx api/_lib/server.ts",
-    "preview": "vite build && cross-env PORT=4530 tsx api/_lib/server.ts",
+    "preview": "vite build && cross-env PORT=4530 API_PORT=4530 tsx api/_lib/server.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.app.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
