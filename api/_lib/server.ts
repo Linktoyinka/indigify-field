@@ -9,7 +9,7 @@ import { createApp } from './app.js';
  * Local server. In development Vite proxies /api here. With a built dist/ folder it also
  * serves the app, which is what `npm run preview`, Lighthouse and Playwright use.
  */
-const port = Number(process.env.PORT ?? process.env.API_PORT ?? 4531);
+const port = Number(process.env.API_PORT ?? process.env.PORT ?? 4531);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dist = join(root, 'dist');
 
